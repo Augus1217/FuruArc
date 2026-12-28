@@ -46,9 +46,9 @@ class MediaTask(
     val outName: (String) -> String,
     /** if present, used instead of [outName] (output name that depends on file contents, e.g. XPCM -> OGG or WAV). */
     val outNameItem: ((MediaItem) -> String)? = null,
-    val run: (MediaCtl, MediaItem, () -> OutputStream?) -> Int,
     /** true = write the result one folder above the source file's folder (e.g. a folder of pictures that becomes one file next to that folder). */
     val upOne: ((MediaItem) -> Boolean)? = null,
+    val run: (MediaCtl, MediaItem, () -> OutputStream?) -> Int,
 )
 
 /** One output file. [status]: 0 = exists, 1 = cancelled (deleted/restored), 2 = cancel failed. */
