@@ -281,6 +281,10 @@ After picking an engine in the Special Asset Converter there are two menus: "Con
 """
 
     const val T26 = """
+Encryption filter (xp3filter.tjs, optional) | 暗号化フィルター（xp3filter.tjs、任意） | 加密过滤器（xp3filter.tjs，可选） | 암호화 필터 (xp3filter.tjs, 선택)
+Pick the same xp3filter.tjs the game uses (cxdec): every file is encrypted with it and marked as protected, so the game reads the archive like the original. The XOR key is ignored then. | ゲームと同じ xp3filter.tjs（cxdec）を選択してください。すべてのファイルがそれで暗号化され保護マークが付くため、ゲームは元のアーカイブと同様に読み込めます。この場合 XOR キーは無視されます。 | 请选择游戏所用的同一个 xp3filter.tjs（cxdec）：所有文件都会用它加密并标记为受保护，游戏即可像读取原版一样读取该压缩包。此时 XOR 密钥将被忽略。 | 게임이 사용하는 것과 같은 xp3filter.tjs(cxdec)를 선택하세요. 모든 파일이 그것으로 암호화되고 보호 표시가 붙어 게임이 원본처럼 아카이브를 읽습니다. 이때 XOR 키는 무시됩니다.
+Leave unencrypted (extensions) | 暗号化しない（拡張子） | 不加密（扩展名） | 암호화하지 않음 (확장자)
+With the filter: file types stored without encryption, separated by commas (the original archives keep their warning .txt readable). Empty = encrypt everything. | フィルター使用時：暗号化せずに保存するファイル種類（カンマ区切り。元のアーカイブでは警告用の .txt が読めるままです）。空欄＝すべて暗号化。 | 使用过滤器时：不加密保存的文件类型，用逗号分隔（原版压缩包中的警告 .txt 保持可读）。留空＝全部加密。 | 필터 사용 시: 암호화하지 않고 저장할 파일 형식(쉼표로 구분, 원본 아카이브는 경고용 .txt를 읽을 수 있게 둡니다). 비우면 모두 암호화.
 Extraction filter (xp3filter.tjs, optional) | 抽出フィルター（xp3filter.tjs、任意） | 提取过滤器（xp3filter.tjs，可选） | 추출 필터 (xp3filter.tjs, 선택)
 Only for archives that the game decrypts with xp3filter.tjs (cxdec encryption): pick that script from the game folder. Files marked as protected are then decrypted while extracting; other files are copied as they are. | ゲームが xp3filter.tjs（cxdec 暗号）で復号するアーカイブ専用です。ゲームフォルダのそのスクリプトを選択してください。保護マークの付いたファイルは抽出時に復号され、他のファイルはそのままコピーされます。 | 仅用于游戏通过 xp3filter.tjs（cxdec 加密）解密的压缩包：请从游戏文件夹中选择该脚本。标记为受保护的文件会在提取时解密，其他文件按原样复制。 | 게임이 xp3filter.tjs(cxdec 암호화)로 복호화하는 아카이브 전용입니다. 게임 폴더에서 해당 스크립트를 선택하세요. 보호 표시된 파일은 추출 시 복호화되고, 다른 파일은 그대로 복사됩니다.
 """

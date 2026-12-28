@@ -238,7 +238,7 @@ For what each engine supports (archive, pack, script text), see [docs/ENGINES.md
 - Unity: only the UnityFS container (LZMA / LZ4). Encrypted bundles and objects inside serialized files are not processed.
 - Tyrano Script: `app.asar` (Electron) and packages attached inside an `.exe` are not supported.
 - Ren'Py: screens are not decompiled from `.rpyc` yet and are written as comments.
-- Kirikiri: an optional 1-byte XOR, or a per-file key (low byte of the file's own Adler-32) that is detected automatically. Archives protected by the game's `xp3filter.tjs` (cxdec, a 4096-byte `tempBlock`) can be extracted by picking that script in the unpack options. The Kirikiroid2 Patch menu converts a classic KiriKiri game's archives to plain XP3 (untested in Kirikiroid2).
+- Kirikiri: an optional 1-byte XOR, or a per-file key (low byte of the file's own Adler-32) that is detected automatically. Archives protected by the game's `xp3filter.tjs` (cxdec, a 4096-byte `tempBlock`) can be extracted, and packed again with the same encryption, by picking that script in the unpack / pack options. The Kirikiroid2 Patch menu converts a classic KiriKiri game's archives to plain XP3 (untested in Kirikiroid2).
 
 ## Installation
 

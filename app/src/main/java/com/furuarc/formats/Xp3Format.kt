@@ -275,6 +275,18 @@ object Xp3Format : ArchiveFormat {
             hintEn = "Leave empty for no encryption. Must match the key the game expects.",
             hintId = "Kosongkan bila tidak terenkripsi. Harus sama dengan kunci yang dipakai game.",
         ),
+        OptionSpec(
+            key = "xp3filter", kind = OptKind.FILE, default = "",
+            en = "Encryption filter (xp3filter.tjs, optional)", id = "Filter enkripsi (xp3filter.tjs, opsional)",
+            hintEn = "Pick the same xp3filter.tjs the game uses (cxdec): every file is encrypted with it and marked as protected, so the game reads the archive like the original. The XOR key is ignored then.",
+            hintId = "Pilih xp3filter.tjs yang sama dengan yang dipakai game (cxdec): setiap file dienkripsi dengannya dan diberi tanda terproteksi, jadi game membaca arsip seperti aslinya. Kunci XOR diabaikan.",
+        ),
+        OptionSpec(
+            key = "xp3plain", kind = OptKind.TEXT, default = "txt",
+            en = "Leave unencrypted (extensions)", id = "Jangan dienkripsi (ekstensi)",
+            hintEn = "With the filter: file types stored without encryption, separated by commas (the original archives keep their warning .txt readable). Empty = encrypt everything.",
+            hintId = "Dengan filter: jenis file yang disimpan tanpa enkripsi, dipisah koma (arsip asli membiarkan .txt peringatan tetap terbaca). Kosong = enkripsi semua.",
+        ),
     )
 
     override fun pack(inputs: List<PackInput>, target: File, opts: Options, progress: Progress) {
@@ -284,9 +296,26 @@ object Xp3Format : ArchiveFormat {
             raf.write(ByteArray(8)) // index offset placeholder
             val idx = java.io.ByteArrayOutputStream()
             val buf = ByteArray(CHUNK)
+            val filterPath = opts.str("xp3filter")
+            val cx: CxDec? = if (filterPath.isNotEmpty()) CxDec.load(filterPath) else null
+            val plain = opts.str("xp3plain").split(',', ';', ' ').map { it.trim().trimStart('.').lowercase() }.filter { it.isNotEmpty() }.toSet()
 
             inputs.forEachIndexed { i, f ->
                 progress.update(i, inputs.size, f.path)
+                val protect = cx != null && f.path.substringAfterLast('.', "").lowercase() !in plain
+                // the key of a protected file is its Adler-32, so the whole file is read once before it is written
+                var keyHash = 0L
+                if (protect) {
+                    val pre = Adler32()
+                    f.open().use { ins ->
+                        while (true) {
+                            val n = IoUtil.fill(ins, buf)
+                            if (n <= 0) break
+                            pre.update(buf, 0, n)
+                        }
+                    }
+                    keyHash = pre.value
+                }
                 val adler = Adler32()
                 val segs = ArrayList<Seg>()
                 var orig = 0L
@@ -297,7 +326,8 @@ object Xp3Format : ArchiveFormat {
                         if (n <= 0) break
                         val chunk = buf.copyOf(n)
                         adler.update(chunk, 0, n)
-                        opts.xorKey?.let { k ->
+                        if (protect) cx!!.decode(keyHash, orig, chunk, 0, n)
+                        else if (cx == null) opts.xorKey?.let { k ->
                             for (j in chunk.indices) chunk[j] = (chunk[j].toInt() xor k).toByte()
                         }
                         val stored = if (opts.compress) IoUtil.deflate(chunk, opts.int("level", 6)) else chunk
@@ -317,7 +347,7 @@ object Xp3Format : ArchiveFormat {
                 val b = ByteBuffer.allocate(12 + fileBody).order(ByteOrder.LITTLE_ENDIAN)
                 b.putInt(T_FILE).putLong(fileBody.toLong())
                 b.putInt(T_INFO).putLong(infoBody.toLong())
-                b.putInt(0).putLong(orig).putLong(packedTotal)
+                b.putInt(if (protect) FLAG_PROTECTED else 0).putLong(orig).putLong(packedTotal)
                 b.putShort((nameBytes.size / 2).toShort()).put(nameBytes)
                 b.putInt(T_SEGM).putLong(segmBody.toLong())
                 for (s in segs) b.putInt(s.flags).putLong(s.offset).putLong(s.origSize).putLong(s.packedSize)
