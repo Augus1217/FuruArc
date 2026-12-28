@@ -10,6 +10,8 @@ All notable changes to FuruArc are listed here.
 - **Create Project** (Game Tools tab): ready-made step-by-step workflows for Translation, Compress Game, Extract Assets, Make Patch, Audit / Check Game and Clean Up. Choose the game type (RPGM MV / MZ, RPGM XP / VX / VX Ace or Visual Novel), pick a source and work folder once, and each step opens the matching tool. Projects can be duplicated, and a project report can be copied or saved. The **?** button in each project list explains that project type.
 - **Kirikiroid2 Patch** (VN Tools): turns the XP3 archives of classic KiriKiri and KiriKiri Z games into archives that Kirikiroid2 can open, folder to folder. The KiriKiri Z patch also fixes games that close right after starting.
 - **Convert to Special Assets**: converts normal images and audio back into engine formats (Siglus `.g00` / `.nwa`, Majiro `.rct` / `.rc8`, Kirikiri `.tlg` / `.ovk`, BGI `.ovk`, Circus `.crx` / `.pgd`, Artemis `.pgd`, Yu-Ris `.ycg` / `.pgd`), with compression and audio sample rate options. Engines that cannot be written yet open Convert to Basic Assets directly.
+- **Convert to Special Assets (Siglus G00)**: pick the original `.g00` together with the translated pictures (or with a folder `name/` of `name_0.png`, `name_1.png`, ... made by the G00 converter) and the result keeps the original layout and cuts, only the pixels change. Without an original, a picture still becomes a plain G00.
+- **XP3 extraction filter**: Unpack for Kirikiri has an optional `xp3filter.tjs` setting that decrypts cxdec-protected XP3 archives while extracting.
 - **Compare Folders**: an **Ignore** field to skip files such as `System.json`.
 - **Load key file** button in Unpack / Pack for SiglusEngine, CatSystem2 and NOA.
 

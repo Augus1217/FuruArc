@@ -47,6 +47,8 @@ class MediaTask(
     /** if present, used instead of [outName] (output name that depends on file contents, e.g. XPCM -> OGG or WAV). */
     val outNameItem: ((MediaItem) -> String)? = null,
     val run: (MediaCtl, MediaItem, () -> OutputStream?) -> Int,
+    /** true = write the result one folder above the source file's folder (e.g. a folder of pictures that becomes one file next to that folder). */
+    val upOne: ((MediaItem) -> Boolean)? = null,
 )
 
 /** One output file. [status]: 0 = exists, 1 = cancelled (deleted/restored), 2 = cancel failed. */
@@ -233,7 +235,8 @@ object MediaJobs {
                             var written = 0L
                             var outUri: Uri? = null
                             var backupUri: Uri? = null
-                            val relOut = if (stripRoot) item.rel.substringAfter('/', "") else item.rel
+                            val relOut0 = if (stripRoot) item.rel.substringAfter('/', "") else item.rel
+                            val relOut = if (task.upOne?.invoke(item) == true) relOut0.substringBeforeLast('/', "") else relOut0
                             val outName = task.outNameItem?.invoke(item) ?: task.outName(item.name)
                             val outRel = (if (relOut.isEmpty()) "" else "$relOut/") + outName
                             val sameName = outName == item.name

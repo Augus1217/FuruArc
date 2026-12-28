@@ -11,6 +11,7 @@ import com.furuarc.core.common.PackInput
 import com.furuarc.core.common.Progress
 import com.furuarc.core.common.RandomSource
 import com.furuarc.core.common.le
+import com.furuarc.core.kirikiri.CxDec
 import com.furuarc.core.common.readFully
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -42,7 +43,7 @@ object Xp3Format : ArchiveFormat {
     private val T_SEGM = tag("segm")
     private val T_ADLR = tag("adlr")
 
-    private class XpMeta(val segs: List<Seg>, val adler: Long?)
+    private class XpMeta(val segs: List<Seg>, val adler: Long?, val flags: Int = 0)
 
     private class Seg(val flags: Int, val offset: Long, val origSize: Long, val packedSize: Long)
 
@@ -81,13 +82,14 @@ object Xp3Format : ArchiveFormat {
                 var orig = 0L
                 var packed = 0L
                 var adler: Long? = null
+                var fileFlags = 0
                 val segs = ArrayList<Seg>()
                 while (bb.position() + 12 <= end) {
                     val st = bb.int
                     val ss = bb.long
                     val se = bb.position() + ss.toInt()
                     if (st == T_INFO) {
-                        bb.int // flags
+                        fileFlags = bb.int
                         orig = bb.long
                         packed = bb.long
                         val n = bb.short.toInt() and 0xffff
@@ -103,16 +105,59 @@ object Xp3Format : ArchiveFormat {
                     }
                     bb.position(se)
                 }
-                out += Entry(name.replace('\\', '/'), segs.firstOrNull()?.offset ?: 0L, orig, packed, XpMeta(segs, adler))
+                out += Entry(name.replace('\\', '/'), segs.firstOrNull()?.offset ?: 0L, orig, packed, XpMeta(segs, adler, fileFlags))
             }
             bb.position(end)
         }
         return out
     }
 
+    /** Entry flag 0x80000000 ("protected"): the file data is encrypted by the game's extraction filter (xp3filter.tjs). */
+    private const val FLAG_PROTECTED = 0x80000000.toInt()
+
+    val FILTER_SPEC = OptionSpec(
+        key = "xp3filter", kind = OptKind.FILE,
+        en = "Extraction filter (xp3filter.tjs, optional)", id = "Filter ekstraksi (xp3filter.tjs, opsional)",
+        default = "",
+        hintEn = "Only for archives that the game decrypts with xp3filter.tjs (cxdec encryption): pick that script from the game folder. Files marked as protected are then decrypted while extracting; other files are copied as they are.",
+        hintId = "Hanya untuk arsip yang didekripsi game dengan xp3filter.tjs (enkripsi cxdec): pilih skrip itu dari folder game. File yang bertanda terproteksi lalu didekripsi saat diekstrak; file lain disalin apa adanya.",
+    )
+
+    override val unpackOptions = listOf(FILTER_SPEC)
+
+    private fun extractFiltered(src: RandomSource, meta: XpMeta, cx: CxDec, out: OutputStream) {
+        val hash = meta.adler ?: throw IOException("Entri XP3 tanpa Adler-32: kunci filter tidak bisa dihitung")
+        var pos = 0L
+        for (sg in meta.segs) {
+            if ((sg.flags and 7) == 1) {
+                if (sg.packedSize > Int.MAX_VALUE) throw IOException("Segmen XP3 terlalu besar")
+                val data = IoUtil.inflate(src.readFully(sg.offset, sg.packedSize.toInt()))
+                cx.decode(hash, pos, data, 0, data.size)
+                pos += data.size
+                out.write(data)
+            } else {
+                var done = 0L
+                while (done < sg.packedSize) {
+                    val n = minOf(4L * 1024 * 1024, sg.packedSize - done).toInt()
+                    val data = src.readFully(sg.offset + done, n)
+                    cx.decode(hash, pos, data, 0, n)
+                    pos += n
+                    done += n
+                    out.write(data)
+                }
+            }
+        }
+    }
+
     override fun extract(src: RandomSource, entry: Entry, out: OutputStream, opts: Options) {
+        val meta0 = entry.meta as XpMeta
+        val filterPath = opts.str("xp3filter")
+        if (filterPath.isNotEmpty() && (meta0.flags and FLAG_PROTECTED) != 0) {
+            extractFiltered(src, meta0, CxDec.load(filterPath), out)
+            return
+        }
         @Suppress("UNCHECKED_CAST")
-        val segs = (entry.meta as XpMeta).segs
+        val segs = meta0.segs
         // 256 = per-file key: the low byte of the file's own Adler-32 (stored in the index), used by some games
         val xor = opts.xorKey?.let { if (it == ADLER_KEY) (((entry.meta as XpMeta).adler?.toInt() ?: 0) and 0xff) else it }
         for (sg in segs) {

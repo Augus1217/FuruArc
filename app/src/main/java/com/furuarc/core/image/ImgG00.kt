@@ -102,6 +102,9 @@ object G00Image {
         return out
     }
 
+    /** LZ-decoded body of a G00 block that starts at [start] (used to rebuild a file from the original one). */
+    fun lzUnpack(b: ByteArray, start: Int, minCount: Int, lit: Int, pad: Boolean, unit: Int): ByteArray = lz(b, start, minCount, lit, pad, unit, -1)
+
     private fun decodeV0(b: ByteArray, w: Int, h: Int): RgbaImage {
         if (b.size < 13) throw IOException("Data G00 terpotong")
         val org = i32(b, 9)
