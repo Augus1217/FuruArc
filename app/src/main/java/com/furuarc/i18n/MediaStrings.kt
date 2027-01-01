@@ -151,10 +151,14 @@ class MediaStr(private val id: Boolean, private val lang: Lang = if (id) Lang.ID
 
     // ---- Video ----
     val vidFormat get() = t("Format Output", "Output format")
-    val vidFormats get() = listOf("MP4 (H.264)", "MP4 (H.265/HEVC)", "WebM (VP9)")
+    val vidFormats get() = listOf("MP4 (H.264)", "MP4 (H.265/HEVC)", "WebM (VP9)", "WMV (WMV2)")
     val vidFormatHint get() = t(
         "Encoder dipakai dari perangkat. H.265 dan VP9 tidak ada di semua perangkat; kalau tidak ada, file ditandai gagal. WebM butuh Android 10+ agar audionya ikut (Opus).",
         "Encoders come from the device. H.265 and VP9 are not on every device; if missing, the file is marked as failed. WebM needs Android 10+ to keep its audio (Opus).",
+    )
+    val vidWmvHint get() = t(
+        "WMV ditulis oleh FFmpeg kecil yang ada di dalam aplikasi (video WMV2, audio WMA, .wmv): bisa diputar di Windows dan di game yang memakai codec Windows, tetapi ini codec WMV8 yang lama sehingga file lebih besar daripada MP4 untuk kualitas yang sama. File WMV dan ASF hanya bisa dibaca sebagai sumber bila hasilnya juga WMV. Ini hanya ada di build yang menyertakan FFmpeg.",
+        "WMV is written by a small FFmpeg built into the app (WMV2 video, WMA audio, .wmv): it plays in Windows and in games that use the Windows codecs, but it is the older WMV8 codec, so files are bigger than MP4 for the same quality. WMV and ASF files can only be read here as a source when the output is WMV too. This is available only in builds that include FFmpeg.",
     )
     val vidRes get() = t("Resolusi (sisi terpendek)", "Resolution (shorter side)")
     val vidResKeep get() = t("Asli", "Original")

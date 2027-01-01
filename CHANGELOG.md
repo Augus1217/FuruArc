@@ -4,19 +4,29 @@ All notable changes to FuruArc are listed here.
 
 > **For contributors and future sessions: keep the folder structure as it is.** The source is organised by responsibility (`app/`, `engine/`, `jobs/`, `core/<feature>/`, `formats/`, `i18n/`, `storage/`, `settings/`, `ui/<feature>/`; see "Project structure" in README.md). Do not pile new code into an existing file: **add a new file** (in the matching folder, named after what it holds) for every new function, screen or feature, and keep one responsibility per file. Shared helpers already exist and must be reused instead of copied: byte readers in `core/common/ByteOps.kt`, hex/size formatting in `core/common/Format.kt`, `ByteArray.le()/be()` in `core/common/IoUtil.kt`, and the UI kit in `ui/components/` (`Dialogs`, `Pickers`, `Progress` with `AccentBar`, `Rounded`, `Cards`, `Buttons`, ...). New UI text goes in `i18n/` for all five languages (ID/EN/JA/ZH/KO). JA/ZH/KO table rows go in `i18n/data/TrDataPart4.kt`.
 
+## 1.08
+
+### Added
+- **XP3 filter (xp3filter.tjs)**: Unpack and Pack for Kirikiri have an optional `xp3filter.tjs` setting; cxdec-protected XP3 archives are decrypted while extracting and encrypted again (like the original) when packing.
+- **Convert to Special Assets (Siglus G00)**: pick the original `.g00` together with the translated pictures (or with a folder `name/` of `name_0.png`, `name_1.png`, ... made by the G00 converter) and the result keeps the original layout and cuts, only the pixels change. Without an original, a picture still becomes a plain G00.
+- **Video converter**: a new **WMV** output format (WMV2 video with WMA audio, made by a small built-in FFmpeg), and `.wmv` / `.asf` files can be converted to WMV.
+- **Create Project** tiles are smaller and decorated with flowers.
+
+### Fixed
+- Siglus: a **G00** with several images is converted completely, into a folder named like the file (`name_0.png`, `name_1.png`, ...); a G00 with one image becomes a single file.
+- Export Script to VNTP (Kirikiri `.ks` and Tyrano): each message now carries the speaker name (`[name text="..."]` / `#name`).
+- Files picked in the options of Unpack / Pack (such as `xp3filter.tjs`) are no longer remembered: each visit starts without a file.
+
 ## 1.07
 
 ### Added
 - **Create Project** (Game Tools tab): ready-made step-by-step workflows for Translation, Compress Game, Extract Assets, Make Patch, Audit / Check Game and Clean Up. Choose the game type (RPGM MV / MZ, RPGM XP / VX / VX Ace or Visual Novel), pick a source and work folder once, and each step opens the matching tool. Projects can be duplicated, and a project report can be copied or saved. The **?** button in each project list explains that project type.
 - **Kirikiroid2 Patch** (VN Tools): turns the XP3 archives of classic KiriKiri and KiriKiri Z games into archives that Kirikiroid2 can open, folder to folder. The KiriKiri Z patch also fixes games that close right after starting.
 - **Convert to Special Assets**: converts normal images and audio back into engine formats (Siglus `.g00` / `.nwa`, Majiro `.rct` / `.rc8`, Kirikiri `.tlg` / `.ovk`, BGI `.ovk`, Circus `.crx` / `.pgd`, Artemis `.pgd`, Yu-Ris `.ycg` / `.pgd`), with compression and audio sample rate options. Engines that cannot be written yet open Convert to Basic Assets directly.
-- **Convert to Special Assets (Siglus G00)**: pick the original `.g00` together with the translated pictures (or with a folder `name/` of `name_0.png`, `name_1.png`, ... made by the G00 converter) and the result keeps the original layout and cuts, only the pixels change. Without an original, a picture still becomes a plain G00.
-- **XP3 filter (xp3filter.tjs)**: Unpack and Pack for Kirikiri have an optional `xp3filter.tjs` setting; cxdec-protected XP3 archives are decrypted while extracting and encrypted again (like the original) when packing.
 - **Compare Folders**: an **Ignore** field to skip files such as `System.json`.
 - **Load key file** button in Unpack / Pack for SiglusEngine, CatSystem2 and NOA.
 
 ### Fixed
-- Siglus: a **G00** with several images is converted completely, into a folder named like the file (`name_0.png`, `name_1.png`, ...); a G00 with one image becomes a single file.
 - Siglus: the pack integrity check no longer reports the helper file `_FuruArc_Siglus.meta`, and scene names, font names and other identifiers are no longer exported or replaced in translations.
 - Online Translation no longer freezes with files of tens of thousands of lines.
 - XP3 archives with a per-file key now show correct images and sounds.

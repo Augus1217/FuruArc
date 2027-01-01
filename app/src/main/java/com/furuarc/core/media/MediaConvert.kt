@@ -91,7 +91,7 @@ object MediaFormats {
 
     fun image(ext: String): Int? = when (ext.lowercase()) { "png" -> 0; "jpg", "jpeg" -> 1; "webp" -> 2; else -> null }
 
-    fun video(ext: String): Int? = when (ext.lowercase()) { "mp4", "m4v" -> 0; "webm" -> 2; else -> null }
+    fun video(ext: String): Int? = when (ext.lowercase()) { "mp4", "m4v" -> 0; "webm" -> 2; "wmv", "asf" -> 3; else -> null }
 }
 
 /** File grouping for the Mixed Asset Converter: 0 audio, 1 image, 2 video, -1 unrecognized. Video extensions are checked first (e.g. .mp4 = video). */

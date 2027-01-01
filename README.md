@@ -136,7 +136,7 @@ Convert and compress game audio, images and video, one file or a whole folder.
 
 - **Audio**: M4A, OGG, MP3, FLAC and WAV, with bitrate, sample rate, channels and volume.
 - **Image**: PNG, JPG and WEBP, with quality, size and rotation; optional dithering when PNG colors are reduced.
-- **Video**: MP4 (H.264 / H.265) and WebM, with resolution, bitrate and frame rate.
+- **Video**: MP4 (H.264 / H.265), WebM and WMV (WMV2 + WMA, written by a small FFmpeg that `tools/ffmpeg/build-ffmpeg.sh` builds for arm64-v8a and armeabi-v7a; CI runs it before the APK build), with resolution, bitrate and frame rate.
 - **Mixed**: convert audio, images and video together from one folder.
 - **Special Asset Converter**: turn special engine media formats into PNG, JPG, WAV or OGG (**Convert to Basic Assets**), or turn PNG, JPG, WAV or OGG back into special formats (**Convert to Special Assets**: Siglus .g00/.nwa, Majiro .rct/.rc8, Kirikiri .tlg/.ovk, Adv32 Circus .crx/.pgd, Artemis .pgd, Yu-Ris .ycg/.pgd, BGI .ovk).
 - **Text Encoding Converter**: Shift-JIS, GBK, Big5 and EUC-KR to UTF-8, and back.

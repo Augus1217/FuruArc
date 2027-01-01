@@ -80,6 +80,18 @@ jobs:
           systemProp.org.gradle.internal.http.socketTimeout=60000
           EOF
 
+      # FFmpeg for the WMV output of the video converter: two small programs (arm64-v8a, armeabi-v7a) packed as jniLibs/<abi>/libffmpeg.so.
+      # The build takes a few minutes, so the result is cached until tools/ffmpeg/build-ffmpeg.sh changes.
+      - name: Cache FFmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: app/src/main/jniLibs
+          key: ffmpeg-${{ hashFiles('tools/ffmpeg/build-ffmpeg.sh') }}
+      - name: Build FFmpeg
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: bash tools/ffmpeg/build-ffmpeg.sh
+
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
