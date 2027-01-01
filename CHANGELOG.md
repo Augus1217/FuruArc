@@ -10,7 +10,7 @@ All notable changes to FuruArc are listed here.
 - **XP3 filter (xp3filter.tjs)**: Unpack and Pack for Kirikiri have an optional `xp3filter.tjs` setting; cxdec-protected XP3 archives are decrypted while extracting and encrypted again (like the original) when packing.
 - **Convert to Special Assets (Siglus G00)**: pick the original `.g00` together with the translated pictures (or with a folder `name/` of `name_0.png`, `name_1.png`, ... made by the G00 converter) and the result keeps the original layout and cuts, only the pixels change. Without an original, a picture still becomes a plain G00.
 - **Video converter**: a new **WMV** output format (WMV2 video with WMA audio, made by a small built-in FFmpeg), and `.wmv` / `.asf` files can be converted to WMV.
-- **Create Project** tiles are smaller and decorated with flowers.
+- **Create Project** tiles are smaller and carry the blossom flowers of the app background.
 
 ### Fixed
 - Siglus: a **G00** with several images is converted completely, into a folder named like the file (`name_0.png`, `name_1.png`, ...); a G00 with one image becomes a single file.

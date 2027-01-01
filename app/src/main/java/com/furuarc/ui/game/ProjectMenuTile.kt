@@ -1,6 +1,5 @@
 package com.furuarc.ui.game
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.height
@@ -15,9 +14,6 @@ import androidx.compose.material.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,29 +24,13 @@ import com.furuarc.ui.components.Text
 import com.furuarc.ui.theme.cardClickable
 import com.furuarc.ui.theme.LocalPalette
 
-/** A five-petal flower: petals are circles around [c], with a lighter centre. */
-private fun DrawScope.flower(c: Offset, r: Float, petal: Color, centre: Color) {
-    for (k in 0 until 5) {
-        val a = Math.toRadians(k * 72.0 - 90.0)
-        drawCircle(petal, radius = r * 0.5f, center = Offset(c.x + (r * 0.55f * Math.cos(a)).toFloat(), c.y + (r * 0.55f * Math.sin(a)).toFloat()))
-    }
-    drawCircle(centre, radius = r * 0.28f, center = c)
-}
-
-/** Tile of the Create Project menu: a small gradient icon with the title under it, on a card with flower decoration. */
+/** Tile of the Create Project menu: a small gradient icon with the title under it, on a card with the blossom flowers. */
 @Composable
 fun ProjectMenuTile(icon: ImageVector, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalPalette.current
-    AppCard(modifier) {
+    // the flowers are the app's own blossom decoration (same art as the background and the other cards), small here
+    AppCard(modifier, deco = true, decoScale = 0.6f) {
         Box(Modifier.fillMaxWidth().cardClickable(onClick)) {
-            Canvas(Modifier.matchParentSize()) {
-                val w = size.width
-                val h = size.height
-                // big flower cut by the top-right corner, a small one at the bottom left and a tiny bud
-                flower(Offset(w * 0.93f, h * 0.08f), w * 0.30f, p.accent.copy(alpha = 0.16f), p.accent.copy(alpha = 0.30f))
-                flower(Offset(w * 0.10f, h * 0.90f), w * 0.17f, p.accent.copy(alpha = 0.13f), p.accent.copy(alpha = 0.26f))
-                flower(Offset(w * 0.20f, h * 0.14f), w * 0.07f, p.accent.copy(alpha = 0.18f), p.accent.copy(alpha = 0.30f))
-            }
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
